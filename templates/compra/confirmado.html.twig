@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+{% import 'partes/_macros.html.twig' as m %}
+
+{% block title %}Pedido {{ pedido.numero }} recibido{% endblock %}
+
+{% block cuerpo %}
+<div class="contenedor py-5" style="max-width: 720px">
+    <div class="pasos-compra justify-content-center">
+        <span class="paso hecho"><b><i class="bi bi-check"></i></b> Carrito</span><span class="separador"></span>
+        <span class="paso hecho"><b><i class="bi bi-check"></i></b> Envío y pago</span><span class="separador"></span>
+        <span class="paso actual"><b>3</b> Confirmación</span>
+    </div>
+
+    <div class="text-center mb-4">
+        <div class="confirmacion-icono"><i class="bi bi-check-lg"></i></div>
+        <h1>¡Gracias, {{ pedido.cliente.nombreCorto }}!</h1>
+        <p class="fs-5 texto-suave">Hemos recibido tu pedido <strong class="text-body" id="numero-pedido">{{ pedido.numero }}</strong>.</p>
+    </div>
+
+    <div class="tarjeta"><div class="tarjeta-cuerpo">
+        {% if es_transferencia %}
+            <div class="aviso aviso-info"><i class="bi bi-envelope mt-1"></i><span>Te hemos enviado un email con los datos para hacer la transferencia de <strong>{{ m.euros(pedido.totalCentimos) }}</strong>. Indica el número {{ pedido.numero }} en el concepto. Preparamos el pedido en cuanto recibamos el pago.</span></div>
+        {% else %}
+            <div class="aviso aviso-exito"><i class="bi bi-box-seam mt-1"></i><span>Ya estamos preparando tu pedido. Pagarás <strong>{{ m.euros(pedido.totalCentimos) }}</strong> al recibirlo.</span></div>
+        {% endif %}
+
+        <div class="row g-3 small">
+            <div class="col-sm-6">
+                <div class="texto-suave fw-semibold mb-1">Envío a</div>
+                {{ pedido.direccion.nombre }}<br>{{ pedido.direccion.direccion }}<br>{{ pedido.direccion.lineaCiudad }}
+            </div>
+            <div class="col-sm-6">
+                <div class="texto-suave fw-semibold mb-1">Pago</div>
+                {{ pedido.metodoPagoTexto }}<br>{{ pedido.unidades }} {{ pedido.unidades == 1 ? 'producto' : 'productos' }} · {{ m.euros(pedido.totalCentimos) }}
+            </div>
+        </div>
+    </div></div>
+
+    <div class="d-flex flex-wrap gap-2 justify-content-center mt-4">
+        <a href="{{ path('cuenta_pedido', {numero: pedido.numero}) }}" class="btn btn-verde">Ver el pedido</a>
+        <a href="{{ path('catalogo') }}" class="btn btn-borde">Seguir comprando</a>
+    </div>
+</div>
+{% endblock %}

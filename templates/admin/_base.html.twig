@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block cuerpo %}
+<div class="contenedor pb-4">
+    <nav class="nav-admin" aria-label="Administración">
+        <a href="{{ path('admin') }}" class="{{ app.current_route == 'admin' ? 'activo' }}"><i class="bi bi-speedometer2"></i> Panel</a>
+        <a href="{{ path('admin_pedidos') }}" class="{{ app.current_route starts with 'admin_pedido' ? 'activo' }}"><i class="bi bi-receipt"></i> Pedidos</a>
+        <a href="{{ path('admin_productos') }}" class="{{ app.current_route starts with 'admin_producto' ? 'activo' }}"><i class="bi bi-box-seam"></i> Productos</a>
+        <a href="{{ path('inicio') }}" class="ms-auto"><i class="bi bi-shop"></i> Ver tienda</a>
+    </nav>
+    <div class="pt-3">
+        {{ include('partes/_avisos.html.twig') }}
+        {% block admin %}{% endblock %}
+    </div>
+</div>
+{% endblock %}

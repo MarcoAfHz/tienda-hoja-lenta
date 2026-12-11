@@ -1,0 +1,11 @@
+{% extends 'emails/_base.html.twig' %}
+{% import 'partes/_macros.html.twig' as m %}
+{% block contenido %}
+    <h1 style="font-family:Georgia,serif;font-weight:normal;font-size:26px;margin:0 0 12px">Gracias, {{ pedido.cliente.nombreCorto }}</h1>
+    <p style="margin:0 0 12px">Hemos recibido tu pedido <strong>{{ pedido.numero }}</strong>.</p>
+    {% if pedido.metodoPago == 'transferencia' %}
+        <p style="margin:0">Para que lo preparemos, haz una transferencia de <strong>{{ m.euros(pedido.totalCentimos) }}</strong> indicando <strong>{{ pedido.numero }}</strong> en el concepto. Te avisaremos en cuanto la recibamos.</p>
+    {% else %}
+        <p style="margin:0">Ya lo estamos preparando. Pagarás {{ m.euros(pedido.totalCentimos) }} al recibirlo.</p>
+    {% endif %}
+{% endblock %}

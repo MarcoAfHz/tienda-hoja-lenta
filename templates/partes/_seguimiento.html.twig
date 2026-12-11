@@ -1,0 +1,21 @@
+{% if pedido.estado == 'cancelado' %}
+    <div class="aviso aviso-error mb-0"><i class="bi bi-x-circle-fill mt-1"></i><span>Pedido cancelado el {{ pedido.canceladoEn|format_datetime('long', 'short', locale='es') }}.</span></div>
+{% else %}
+    {% set orden = ['pendiente_pago', 'preparando', 'enviado', 'entregado'] %}
+    {% set actual = orden|filter(e => e == pedido.estado)|keys|first %}
+    {% set hitos = [
+        {titulo: 'Realizado', fecha: pedido.creadoEn},
+        {titulo: pedido.metodoPago == 'transferencia' ? 'Pagado' : 'Confirmado', fecha: pedido.confirmadoEn},
+        {titulo: 'Enviado', fecha: pedido.enviadoEn},
+        {titulo: 'Entregado', fecha: pedido.entregadoEn},
+    ] %}
+    <div class="seguimiento" aria-label="Seguimiento del pedido">
+        {% for hito in hitos %}
+            <div class="hito {{ loop.index0 <= actual ? 'hecho' }}">
+                <div class="punto">{% if loop.index0 <= actual %}<i class="bi bi-check-lg"></i>{% endif %}</div>
+                {{ hito.titulo }}
+                {% if hito.fecha %}<small>{{ hito.fecha|format_datetime('short', 'none', locale='es') }}</small>{% endif %}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}

@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../schema.json
+twig:
+    file_name_pattern: '*.twig'
+    form_themes: ['bootstrap_5_layout.html.twig']
+    # Las fechas se guardan en UTC y se muestran en hora peninsular.
+    date:
+        timezone: 'Europe/Madrid'
+
+when@test:
+    twig:
+        strict_variables: true

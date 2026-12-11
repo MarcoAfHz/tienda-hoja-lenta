@@ -1,0 +1,72 @@
+{% extends 'base.html.twig' %}
+{% import 'partes/_macros.html.twig' as m %}
+
+{% block title %}Carrito{% endblock %}
+
+{% block cuerpo %}
+<div class="contenedor py-4 py-lg-5">
+    <h1 class="mb-1">Tu carrito</h1>
+    <p class="texto-suave mb-4">{{ resumen.estaVacio ? 'Todavía no has añadido nada.' : resumen.unidades ~ (resumen.unidades == 1 ? ' producto' : ' productos') }}</p>
+
+    {{ include('partes/_avisos.html.twig') }}
+
+    {% if resumen.estaVacio %}
+        <div class="vacio">
+            <i class="bi bi-bag"></i>
+            <p class="mb-3">Tu carrito está vacío.</p>
+            <a href="{{ path('catalogo') }}" class="btn btn-verde">Ir a la tienda</a>
+        </div>
+    {% else %}
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="tarjeta"><div class="tarjeta-cuerpo py-1" id="lineas-carrito">
+                    {% for linea in resumen.lineas %}
+                        {% set producto = linea.producto %}
+                        <div class="linea-carrito">
+                            <a href="{{ path('producto', {slug: producto.slug}) }}" class="miniatura" style="--tono: {{ producto.color }}">{{ m.ilustracion(producto) }}</a>
+                            <div class="min-w-0">
+                                <h3 class="titulo"><a href="{{ path('producto', {slug: producto.slug}) }}">{{ producto.nombre }}</a></h3>
+                                <div class="small texto-suave">{{ producto.formato }} · {{ m.euros(producto.precioCentimos) }} / ud.</div>
+                                {% if not linea.estaDisponible %}
+                                    <div class="small mt-1" style="color: var(--peligro)"><i class="bi bi-exclamation-triangle"></i>
+                                        {{ producto.estaAgotado ? 'Se ha agotado.' : 'Solo quedan ' ~ producto.stock ~ ' unidades.' }}
+                                    </div>
+                                {% endif %}
+                                <div class="controles">
+                                    <form method="post" action="{{ path('carrito_cambiar', {id: producto.id}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('carrito') }}">
+                                        <div class="selector-cantidad">
+                                            <button type="button" data-menos aria-label="Una menos">−</button>
+                                            <input type="number" name="cantidad" value="{{ linea.cantidad }}" min="0" max="20" data-enviar-al-cambiar aria-label="Cantidad de {{ producto.nombre }}">
+                                            <button type="button" data-mas aria-label="Una más">+</button>
+                                        </div>
+                                        <noscript><button class="btn btn-borde btn-sm">Actualizar</button></noscript>
+                                    </form>
+                                    <form method="post" action="{{ path('carrito_quitar', {id: producto.id}) }}">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('carrito') }}">
+                                        <button class="btn-texto">Quitar</button>
+                                    </form>
+                                </div>
+                            </div>
+                            <div class="importe text-end fw-bold cifra">{{ m.euros(linea.totalCentimos) }}</div>
+                        </div>
+                    {% endfor %}
+                </div></div>
+                <a href="{{ path('catalogo') }}" class="btn btn-borde mt-3"><i class="bi bi-arrow-left me-1"></i> Seguir comprando</a>
+            </div>
+            <div class="col-lg-4">
+                {% set acciones %}
+                    {% if resumen.todoDisponible %}
+                        <a href="{{ path('compra') }}" class="btn btn-verde btn-lg w-100 mt-3">Finalizar compra</a>
+                    {% else %}
+                        <button class="btn btn-verde btn-lg w-100 mt-3" disabled>Finalizar compra</button>
+                        <p class="small mt-2 mb-0" style="color: var(--peligro)">Ajusta las cantidades marcadas para continuar.</p>
+                    {% endif %}
+                    {% if not app.user %}<p class="small texto-suave mt-2 mb-0 text-center">Te pediremos que entres o crees una cuenta.</p>{% endif %}
+                {% endset %}
+                {{ include('partes/_resumen_carrito.html.twig', {resumen: resumen, acciones: acciones}) }}
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+{% import 'partes/_macros.html.twig' as m %}
+
+{% block title %}Pedido {{ pedido.numero }}{% endblock %}
+
+{% block cuerpo %}
+<div class="contenedor py-4 py-lg-5" style="max-width: 900px">
+    <nav class="migas pt-0"><a href="{{ path('cuenta') }}">Mis pedidos</a><span>/</span><span>{{ pedido.numero }}</span></nav>
+    <div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+        <h1 class="mb-0">Pedido {{ pedido.numero }}</h1>
+        {{ m.estado(pedido) }}
+    </div>
+    {{ include('partes/_avisos.html.twig') }}
+
+    <div class="tarjeta mb-3"><div class="tarjeta-cuerpo">{{ include('partes/_seguimiento.html.twig') }}</div></div>
+
+    {% if pedido.estado == 'pendiente_pago' %}
+        <div class="aviso aviso-info"><i class="bi bi-bank mt-1"></i><span>Estamos esperando tu transferencia de {{ m.euros(pedido.totalCentimos) }}. Tienes los datos en el email de confirmación.</span></div>
+    {% endif %}
+
+    {{ include('partes/_detalle_pedido.html.twig') }}
+
+    {% if workflow_can(pedido, 'cancelar') %}
+        <form method="post" action="{{ path('cuenta_pedido_cancelar', {numero: pedido.numero}) }}" class="mt-4" data-confirmar="¿Seguro que quieres cancelar el pedido {{ pedido.numero }}?">
+            <input type="hidden" name="_token" value="{{ csrf_token('cancelar-pedido') }}">
+            <button class="btn btn-peligro">Cancelar pedido</button>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

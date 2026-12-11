@@ -1,0 +1,52 @@
+{% extends 'admin/_base.html.twig' %}
+{% import 'partes/_macros.html.twig' as m %}
+
+{% block title %}{{ producto.id ? 'Editar ' ~ producto.nombre : 'Nuevo producto' }}{% endblock %}
+
+{% block admin %}
+<nav class="migas pt-0"><a href="{{ path('admin_productos') }}">Productos</a><span>/</span><span>{{ producto.id ? producto.nombre : 'Nuevo' }}</span></nav>
+<h1 class="mb-4">{{ producto.id ? 'Editar producto' : 'Nuevo producto' }}</h1>
+
+{{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="tarjeta"><div class="tarjeta-cuerpo">
+            <div class="row g-3">
+                <div class="col-md-7">{{ form_row(form.nombre) }}</div>
+                <div class="col-md-5">{{ form_row(form.categoria) }}</div>
+                <div class="col-12">{{ form_row(form.slug) }}</div>
+                <div class="col-12">{{ form_row(form.resumen) }}</div>
+                <div class="col-12">{{ form_row(form.descripcion) }}</div>
+                <div class="col-md-6">{{ form_row(form.origen) }}</div>
+                <div class="col-md-6">{{ form_row(form.notasCata, {help: 'Separadas por comas.'}) }}</div>
+                <div class="col-md-6">{{ form_row(form.formato) }}</div>
+                <div class="col-md-6">{{ form_row(form.preparacion) }}</div>
+            </div>
+        </div></div>
+    </div>
+    <div class="col-lg-4">
+        <div class="tarjeta mb-3"><div class="tarjeta-cuerpo">
+            <div class="row g-3">
+                <div class="col-12">{{ form_row(form.precioCentimos) }}</div>
+                <div class="col-12">{{ form_row(form.iva) }}</div>
+                <div class="col-12">{{ form_row(form.stock) }}</div>
+                <div class="col-12">{{ form_row(form.activo) }}{{ form_row(form.destacado) }}</div>
+            </div>
+        </div></div>
+        <div class="tarjeta"><div class="tarjeta-cuerpo">
+            <div class="ficha-arte mb-3" style="--tono: {{ producto.color }}; position: static; aspect-ratio: 4 / 3">{{ m.ilustracion(producto) }}</div>
+            {{ form_row(form.imagen) }}
+            <div class="row g-3">
+                <div class="col-7">{{ form_row(form.ilustracion) }}</div>
+                <div class="col-5">{{ form_row(form.color, {attr: {class: 'form-control-color w-100'}}) }}</div>
+            </div>
+        </div></div>
+    </div>
+</div>
+<div class="d-flex gap-2 mt-4">
+    <button class="btn btn-verde btn-lg">{{ producto.id ? 'Guardar cambios' : 'Crear producto' }}</button>
+    <a href="{{ path('admin_productos') }}" class="btn btn-borde btn-lg">Cancelar</a>
+    {% if producto.id and producto.activo %}<a href="{{ path('producto', {slug: producto.slug}) }}" class="btn btn-link ms-auto">Ver en la tienda</a>{% endif %}
+</div>
+{{ form_end(form) }}
+{% endblock %}

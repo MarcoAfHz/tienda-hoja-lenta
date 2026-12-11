@@ -1,0 +1,108 @@
+{% extends 'base.html.twig' %}
+{% import 'partes/_macros.html.twig' as m %}
+
+{% block cuerpo %}
+<section class="hero">
+    <div class="contenedor">
+        {{ include('partes/_avisos.html.twig') }}
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="etiqueta-seccion">Té de hoja entera · Envasado en Granada</span>
+                <h1 class="mt-3 mb-4">Té para beber <em>sin prisa</em>.</h1>
+                <p class="entradilla mb-4">Seleccionamos tés verdes, negros e infusiones de pequeños productores y te contamos cómo prepararlos para que salgan bien a la primera.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ path('catalogo') }}" class="btn btn-verde btn-lg">Ver la tienda</a>
+                    <a href="#ritual" class="btn btn-borde btn-lg">Cómo prepararlo</a>
+                </div>
+                <div class="datos-hero">
+                    <div><strong>80 °C</strong><span>para un sencha suave</span></div>
+                    <div><strong>3 g</strong><span>por taza de 250 ml</span></div>
+                    <div><strong>24 h</strong><span>en preparar tu pedido</span></div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-arte" aria-hidden="true">
+                    <div class="mancha" style="inset: 6% 8% 4% 10%; background: color-mix(in srgb, #6b8f5e 22%, var(--superficie));"></div>
+                    <div class="mancha" style="width: 34%; aspect-ratio: 1; right: 2%; top: 4%; background: color-mix(in srgb, #c46a3f 22%, var(--superficie));"></div>
+                    <div class="pieza" style="width: 46%; left: 14%; top: 14%;">{{ m.dibujo('lata', '#2f5d3a') }}</div>
+                    <div class="pieza" style="width: 36%; right: 8%; top: 30%;">{{ m.dibujo('bolsa', '#c46a3f') }}</div>
+                    <div class="pieza" style="width: 34%; left: 40%; bottom: 0;">{{ m.dibujo('taza', '#b08a3e') }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="seccion pt-2">
+    <div class="contenedor">
+        <div class="cabecera-seccion">
+            <div>
+                <span class="etiqueta-seccion">Categorías</span>
+                <h2>Encuentra tu taza</h2>
+            </div>
+        </div>
+        <div class="row g-3">
+            {% set dibujos = {'te-verde': ['lata', '#5e8a4c'], 'te-negro': ['lata', '#7a3b2e'], 'infusiones': ['bolsa', '#c46a3f'], 'accesorios': ['tetera', '#3f6f78']} %}
+            {% for categoria in categorias %}
+                {% set dibujo = dibujos[categoria.slug] ?? ['lata', '#6b8f5e'] %}
+                <div class="col-6 col-lg-3">
+                    <a href="{{ path('catalogo', {categoria: categoria.slug}) }}" class="tarjeta-categoria" style="--tono: {{ dibujo[1] }}">
+                        <h3>{{ categoria.nombre }}</h3>
+                        <p>{{ categoria.descripcion }}</p>
+                        <div class="arte">{{ m.dibujo(dibujo[0], dibujo[1]) }}</div>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="seccion">
+    <div class="contenedor">
+        <div class="cabecera-seccion">
+            <div>
+                <span class="etiqueta-seccion">Los más pedidos</span>
+                <h2>Favoritos de la casa</h2>
+            </div>
+            <a href="{{ path('catalogo') }}" class="btn btn-borde">Ver todo <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+        <div class="rejilla-productos" id="destacados">
+            {% for producto in destacados %}
+                {{ m.tarjeta_producto(producto) }}
+            {% else %}
+                <p class="texto-suave">Pronto tendremos novedades.</p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="seccion" id="ritual">
+    <div class="contenedor">
+        <div class="ritual">
+            <div class="row g-4 align-items-end mb-4">
+                <div class="col-lg-6">
+                    <span class="etiqueta-seccion" style="color: inherit; opacity: .7">El ritual</span>
+                    <h2 class="mt-2 mb-0" style="font-size: clamp(1.8rem, 3.4vw, 2.6rem)">Tres cosas que cambian una taza de té</h2>
+                </div>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-4 paso"><div>
+                    <div class="numero">01</div>
+                    <h3 class="h5 mt-2">Agua a su temperatura</h3>
+                    <p>El té verde se quema con agua hirviendo. Entre 70 y 80 °C saca su dulzor; el negro sí quiere 95 °C.</p>
+                </div></div>
+                <div class="col-md-4 paso"><div>
+                    <div class="numero">02</div>
+                    <h3 class="h5 mt-2">La cantidad justa</h3>
+                    <p>Unos 3 gramos por taza de 250 ml. Con hoja entera, mejor una cucharada colmada que dos rasas.</p>
+                </div></div>
+                <div class="col-md-4 paso"><div>
+                    <div class="numero">03</div>
+                    <h3 class="h5 mt-2">Tiempo, no más</h3>
+                    <p>Cada ficha indica minutos de infusión. Pasarse amarga; quedarse corto deja el té plano.</p>
+                </div></div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

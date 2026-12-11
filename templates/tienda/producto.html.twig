@@ -1,0 +1,94 @@
+{% extends 'base.html.twig' %}
+{% import 'partes/_macros.html.twig' as m %}
+
+{% block title %}{{ producto.nombre }}{% endblock %}
+{% block descripcion %}{{ producto.resumen }}{% endblock %}
+
+{% block cuerpo %}
+<div class="contenedor">
+    <nav class="migas" aria-label="Migas de pan">
+        <a href="{{ path('catalogo') }}">Tienda</a><span>/</span>
+        <a href="{{ path('catalogo', {categoria: producto.categoria.slug}) }}">{{ producto.categoria.nombre }}</a><span>/</span>
+        <span>{{ producto.nombre }}</span>
+    </nav>
+
+    {{ include('partes/_avisos.html.twig') }}
+
+    <div class="row g-4 g-lg-5 ficha">
+        <div class="col-lg-6">
+            <div class="ficha-arte" style="--tono: {{ producto.color }}">{{ m.ilustracion(producto) }}</div>
+        </div>
+        <div class="col-lg-6">
+            <a href="{{ path('catalogo', {categoria: producto.categoria.slug}) }}" class="etiqueta-seccion">{{ producto.categoria.nombre }}</a>
+            <h1>{{ producto.nombre }}</h1>
+            <p class="fs-5 texto-suave">{{ producto.resumen }}</p>
+
+            {% if producto.notasCata %}
+                <div class="notas mb-4">
+                    {% for nota in producto.notasCata|split(',') %}<span>{{ nota|trim }}</span>{% endfor %}
+                </div>
+            {% endif %}
+
+            <div class="d-flex align-items-baseline gap-2 mb-1">
+                <span class="precio-grande cifra">{{ m.euros(producto.precioCentimos) }}</span>
+                <span class="texto-suave">{{ producto.formato }}</span>
+            </div>
+            <p class="small texto-suave mb-3">IVA del {{ producto.iva }} % incluido</p>
+
+            <p class="mb-3" id="disponibilidad">
+                {% if producto.estaAgotado %}
+                    <span class="chapa chapa-gris"><i class="bi bi-x-circle"></i> Agotado. Volverá pronto</span>
+                {% elseif producto.quedanPocas %}
+                    <span class="chapa chapa-acento"><i class="bi bi-hourglass-split"></i> Últimas {{ producto.stock }} unidades</span>
+                {% else %}
+                    <span class="chapa chapa-verde"><i class="bi bi-check-circle"></i> En stock · sale en 24 h</span>
+                {% endif %}
+            </p>
+
+            {% if producto.sePuedeComprar %}
+                <form method="post" action="{{ path('carrito_anadir', {id: producto.id}) }}" class="d-flex flex-wrap gap-2 align-items-center">
+                    <input type="hidden" name="_token" value="{{ csrf_token('carrito') }}">
+                    <div class="selector-cantidad">
+                        <button type="button" data-menos aria-label="Una menos">−</button>
+                        <input type="number" name="cantidad" value="1" min="1" max="{{ min(producto.stock, 20) }}" aria-label="Cantidad">
+                        <button type="button" data-mas aria-label="Una más">+</button>
+                    </div>
+                    <button class="btn btn-verde btn-lg flex-grow-1">Añadir al carrito</button>
+                    <button class="btn btn-borde btn-lg" name="ir_al_carrito" value="1">Comprar ya</button>
+                </form>
+            {% endif %}
+
+            <div class="ventajas">
+                <div><i class="bi bi-truck"></i> Gratis desde 35 €</div>
+                <div><i class="bi bi-box-seam"></i> Envío en 24–48 h</div>
+                <div><i class="bi bi-cash-coin"></i> Paga al recibir</div>
+            </div>
+
+            <dl class="datos-ficha">
+                {% if producto.preparacion %}<div><dt>Preparación</dt><dd>{{ producto.preparacion }}</dd></div>{% endif %}
+                {% if producto.origen %}<div><dt>Origen</dt><dd>{{ producto.origen }}</dd></div>{% endif %}
+                <div><dt>Formato</dt><dd>{{ producto.formato }}</dd></div>
+            </dl>
+
+            <div class="mt-4">
+                <h2 class="h4">Sobre este {{ producto.categoria.slug == 'accesorios' ? 'accesorio' : 'té' }}</h2>
+                <p class="texto-suave" style="white-space: pre-line">{{ producto.descripcion }}</p>
+            </div>
+        </div>
+    </div>
+
+    {% if relacionados %}
+        <section class="seccion">
+            <div class="cabecera-seccion">
+                <div>
+                    <span class="etiqueta-seccion">También en {{ producto.categoria.nombre|lower }}</span>
+                    <h2>Te puede gustar</h2>
+                </div>
+            </div>
+            <div class="rejilla-productos">
+                {% for relacionado in relacionados %}{{ m.tarjeta_producto(relacionado) }}{% endfor %}
+            </div>
+        </section>
+    {% endif %}
+</div>
+{% endblock %}

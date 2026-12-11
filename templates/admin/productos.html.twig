@@ -1,0 +1,54 @@
+{% extends 'admin/_base.html.twig' %}
+{% import 'partes/_macros.html.twig' as m %}
+
+{% block title %}Productos{% endblock %}
+
+{% block admin %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+    <div>
+        <h1 class="mb-1">Productos</h1>
+        <p class="texto-suave mb-0">{{ productos|length }} en el catálogo</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <form method="get" class="buscador-cabecera" style="width: min(100%, 260px)">
+            <i class="bi bi-search"></i>
+            <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Buscar producto" aria-label="Buscar productos">
+        </form>
+        <a href="{{ path('admin_producto_nuevo') }}" class="btn btn-verde"><i class="bi bi-plus-lg me-1"></i>Nuevo producto</a>
+    </div>
+</div>
+
+<div class="tarjeta overflow-hidden">
+    <table class="tabla" id="tabla-productos">
+        <thead><tr><th>Producto</th><th>Categoría</th><th class="text-end">Precio</th><th class="text-end">Stock</th><th>Estado</th><th></th></tr></thead>
+        <tbody>
+        {% for producto in productos %}
+            <tr>
+                <td class="principal">
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="miniatura pequena" style="--tono: {{ producto.color }}">{{ m.ilustracion(producto) }}</span>
+                        <div class="text-start">
+                            <a href="{{ path('admin_producto_editar', {id: producto.id}) }}" class="fila-enlace">{{ producto.nombre }}</a>
+                            <div class="small texto-suave">{{ producto.formato }}</div>
+                        </div>
+                    </div>
+                </td>
+                <td data-titulo="Categoría">{{ producto.categoria.nombre }}</td>
+                <td data-titulo="Precio" class="text-end cifra">{{ m.euros(producto.precioCentimos) }}</td>
+                <td data-titulo="Stock" class="text-end cifra">
+                    <span class="chapa {{ producto.estaAgotado ? 'chapa-peligro' : (producto.quedanPocas ? 'chapa-acento' : 'chapa-gris') }}">{{ producto.stock }}</span>
+                </td>
+                <td data-titulo="Estado">
+                    {% if not producto.activo %}<span class="chapa chapa-gris">Retirado</span>{% else %}<span class="chapa chapa-verde">A la venta</span>{% endif %}
+                    {% if producto.destacado %}<i class="bi bi-star-fill ms-1" style="color: var(--aviso)" title="Destacado"></i>{% endif %}
+                </td>
+                <td class="text-end"><a href="{{ path('admin_producto_editar', {id: producto.id}) }}" class="btn btn-borde btn-sm"><i class="bi bi-pencil me-1"></i>Editar</a></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="6" class="text-center texto-suave py-4">No hay productos.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{{ m.paginacion('admin_productos', q ? {q: q} : {}, pagina, paginas) }}
+{% endblock %}

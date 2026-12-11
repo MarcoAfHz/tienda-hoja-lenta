@@ -1,0 +1,69 @@
+{% extends 'admin/_base.html.twig' %}
+{% import 'partes/_macros.html.twig' as m %}
+
+{% block title %}Panel{% endblock %}
+
+{% block admin %}
+<h1 class="mb-1">{{ saludo }}, {{ app.user.nombreCorto }}</h1>
+<p class="texto-suave mb-4">Así va la tienda este mes.</p>
+
+<div class="row g-3 mb-4" id="kpis">
+    <div class="col-6 col-lg-3"><div class="tarjeta kpi">
+        <div class="icono" style="background: var(--verde-claro); color: var(--verde)"><i class="bi bi-graph-up-arrow"></i></div>
+        <div class="valor cifra">{{ m.euros(mes.importe) }}</div><div class="nombre">Ventas del mes</div>
+    </div></div>
+    <div class="col-6 col-lg-3"><div class="tarjeta kpi">
+        <div class="icono" style="background: var(--superficie-2)"><i class="bi bi-receipt"></i></div>
+        <div class="valor cifra">{{ mes.pedidos }}</div><div class="nombre">Pedidos del mes</div>
+    </div></div>
+    <div class="col-6 col-lg-3"><a class="tarjeta kpi d-block text-body" href="{{ path('admin_pedidos', {estado: 'preparando'}) }}">
+        <div class="icono" style="background: var(--acento-claro); color: var(--acento)"><i class="bi bi-box-seam"></i></div>
+        <div class="valor cifra">{{ por_estado.preparando ?? 0 }}</div><div class="nombre">Por preparar</div>
+    </a></div>
+    <div class="col-6 col-lg-3"><a class="tarjeta kpi d-block text-body" href="{{ path('admin_pedidos', {estado: 'pendiente_pago'}) }}">
+        <div class="icono" style="background: var(--aviso-claro); color: var(--aviso)"><i class="bi bi-bank"></i></div>
+        <div class="valor cifra">{{ por_estado.pendiente_pago ?? 0 }}</div><div class="nombre">Esperando transferencia</div>
+    </a></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="tarjeta h-100"><div class="tarjeta-cuerpo">
+            <div class="d-flex justify-content-between align-items-baseline">
+                <h2 class="h5 mb-0">Ventas de los últimos 14 días</h2>
+                <span class="small texto-suave">Sin cancelados</span>
+            </div>
+            <div class="grafica-ventas" role="img" aria-label="Gráfica de ventas por día">
+                {% for dia in grafica %}
+                    <div class="barra {{ dia.importe == 0 ? 'vacia' }}" title="{{ dia.dia|format_date('medium', locale='es') }}: {{ m.euros(dia.importe) }}">
+                        <span style="height: {{ max(2, (dia.importe / maximo_grafica * 100)|round) }}%"></span>
+                        <small>{{ dia.dia|date('j') }}</small>
+                    </div>
+                {% endfor %}
+            </div>
+        </div></div>
+    </div>
+    <div class="col-lg-4">
+        <div class="tarjeta h-100"><div class="tarjeta-cuerpo">
+            <h2 class="h5 mb-3">Poco stock</h2>
+            {% for producto in poco_stock %}
+                <a href="{{ path('admin_producto_editar', {id: producto.id}) }}" class="d-flex align-items-center gap-3 py-2 text-body">
+                    <span class="miniatura pequena" style="--tono: {{ producto.color }}">{{ m.ilustracion(producto) }}</span>
+                    <span class="flex-grow-1 small fw-semibold">{{ producto.nombre }}</span>
+                    <span class="chapa {{ producto.estaAgotado ? 'chapa-peligro' : 'chapa-acento' }}">{{ producto.stock }} uds.</span>
+                </a>
+            {% else %}
+                <p class="texto-suave small mb-0">Todo el catálogo tiene stock suficiente.</p>
+            {% endfor %}
+        </div></div>
+    </div>
+</div>
+
+<div class="tarjeta mt-3 overflow-hidden">
+    <div class="tarjeta-cuerpo d-flex justify-content-between align-items-center pb-2">
+        <h2 class="h5 mb-0">Últimos pedidos</h2>
+        <a href="{{ path('admin_pedidos') }}" class="small fw-semibold">Ver todos</a>
+    </div>
+    {{ include('admin/_tabla_pedidos.html.twig', {pedidos: ultimos|slice(0, 6)}) }}
+</div>
+{% endblock %}

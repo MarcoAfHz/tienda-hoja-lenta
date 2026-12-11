@@ -1,0 +1,31 @@
+{% extends 'admin/_base.html.twig' %}
+{% import 'partes/_macros.html.twig' as m %}
+
+{% block title %}Pedidos{% endblock %}
+
+{% block admin %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+    <div>
+        <h1 class="mb-1">Pedidos</h1>
+        <p class="texto-suave mb-0">{{ pedidos|length }} {{ pedidos|length == 1 ? 'pedido' : 'pedidos' }}{{ q ? ' para «' ~ q ~ '»' }}</p>
+    </div>
+    <form method="get" class="buscador-cabecera" style="width: min(100%, 300px)">
+        {% if estado %}<input type="hidden" name="estado" value="{{ estado }}">{% endif %}
+        <i class="bi bi-search"></i>
+        <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Número, cliente o email" aria-label="Buscar pedidos">
+    </form>
+</div>
+
+<nav class="filtros-estado mb-3" aria-label="Filtrar por estado">
+    <a href="{{ path('admin_pedidos', q ? {q: q} : {}) }}" class="{{ estado is null ? 'activo' }}">Todos<span>{{ por_estado|reduce((total, n) => total + n, 0) }}</span></a>
+    {% set titulos = {pendiente_pago: 'Pendiente de pago', preparando: 'En preparación', enviado: 'Enviado', entregado: 'Entregado', cancelado: 'Cancelado'} %}
+    {% for nombre in estados %}
+        <a href="{{ path('admin_pedidos', {estado: nombre}|merge(q ? {q: q} : {})) }}" class="{{ estado == nombre ? 'activo' }}">{{ titulos[nombre] ?? nombre }}<span>{{ por_estado[nombre] ?? 0 }}</span></a>
+    {% endfor %}
+</nav>
+
+<div class="tarjeta overflow-hidden">
+    {{ include('admin/_tabla_pedidos.html.twig') }}
+</div>
+{{ m.paginacion('admin_pedidos', {estado: estado, q: q ?: null}|filter(v => v is not null), pagina, paginas) }}
+{% endblock %}

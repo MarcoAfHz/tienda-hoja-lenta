@@ -1,0 +1,43 @@
+{% extends 'base.html.twig' %}
+{% import 'partes/_macros.html.twig' as m %}
+
+{% block title %}Mis pedidos{% endblock %}
+
+{% block cuerpo %}
+<div class="contenedor py-4 py-lg-5" style="max-width: 900px">
+    <span class="etiqueta-seccion">Mi cuenta · {{ app.user.email }}</span>
+    <h1 class="mt-2 mb-4">Mis pedidos</h1>
+    {{ include('partes/_avisos.html.twig') }}
+
+    {% if pedidos is empty %}
+        <div class="vacio">
+            <i class="bi bi-bag"></i>
+            <p class="mb-3">Todavía no has hecho ningún pedido.</p>
+            <a href="{{ path('catalogo') }}" class="btn btn-verde">Ir a la tienda</a>
+        </div>
+    {% else %}
+        <div class="d-grid gap-3" id="mis-pedidos">
+            {% for pedido in pedidos %}
+                <a href="{{ path('cuenta_pedido', {numero: pedido.numero}) }}" class="tarjeta d-block text-body">
+                    <div class="tarjeta-cuerpo d-flex flex-wrap align-items-center gap-3">
+                        <div class="d-flex">
+                            {% for linea in pedido.lineas|slice(0, 3) %}
+                                {% if linea.producto %}
+                                    <span class="miniatura pequena" style="--tono: {{ linea.producto.color }}; margin-right: -12px; border: 2px solid var(--superficie)">{{ m.ilustracion(linea.producto) }}</span>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <div class="flex-grow-1 ms-2">
+                            <div class="fw-bold">{{ pedido.numero }}</div>
+                            <div class="small texto-suave">{{ pedido.creadoEn|format_date('long', locale='es') }} · {{ pedido.unidades }} {{ pedido.unidades == 1 ? 'producto' : 'productos' }}</div>
+                        </div>
+                        {{ m.estado(pedido) }}
+                        <span class="fw-bold cifra">{{ m.euros(pedido.totalCentimos) }}</span>
+                        <i class="bi bi-chevron-right texto-suave"></i>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

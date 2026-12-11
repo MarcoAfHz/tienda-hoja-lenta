@@ -1,0 +1,43 @@
+# yaml-language-server: $schema=../schema.json
+framework:
+    workflows:
+        # Ciclo de vida de un pedido. Es una máquina de estados: un pedido solo está en un estado a la vez.
+        pedido:
+            type: state_machine
+            audit_trail:
+                enabled: true
+            marking_store:
+                type: method
+                property: estado
+            supports:
+                - App\Entity\Pedido
+            initial_marking: pendiente_pago
+            places:
+                pendiente_pago:
+                    metadata: { titulo: 'Pendiente de pago' }
+                preparando:
+                    metadata: { titulo: 'En preparación' }
+                enviado:
+                    metadata: { titulo: 'Enviado' }
+                entregado:
+                    metadata: { titulo: 'Entregado' }
+                cancelado:
+                    metadata: { titulo: 'Cancelado' }
+            transitions:
+                confirmar_pago:
+                    from: pendiente_pago
+                    to: preparando
+                    metadata: { titulo: 'Confirmar pago' }
+                enviar:
+                    from: preparando
+                    to: enviado
+                    metadata: { titulo: 'Marcar como enviado' }
+                entregar:
+                    from: enviado
+                    to: entregado
+                    metadata: { titulo: 'Marcar como entregado' }
+                # Quién puede cancelar y cuándo se decide en App\EventSubscriber\PedidoWorkflowSubscriber.
+                cancelar:
+                    from: [pendiente_pago, preparando]
+                    to: cancelado
+                    metadata: { titulo: 'Cancelar pedido' }

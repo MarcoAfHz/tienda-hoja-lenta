@@ -1,0 +1,22 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Crear cuenta{% endblock %}
+
+{% block cuerpo %}
+<div class="contenedor">
+    <div class="caja-acceso">
+        <div class="tarjeta"><div class="tarjeta-cuerpo p-4 p-sm-5">
+            <h1 class="mb-1">Crea tu cuenta</h1>
+            <p class="texto-suave mb-4">Para seguir tus pedidos y no repetir la dirección cada vez.</p>
+            {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+                {{ form_row(form.nombre) }}
+                {{ form_row(form.email) }}
+                {{ form_row(form.contrasena.first) }}
+                {{ form_row(form.contrasena.second) }}
+                <button class="btn btn-verde btn-lg w-100 mt-2">Crear cuenta</button>
+            {{ form_end(form) }}
+            <p class="text-center mt-4 mb-0 texto-suave">¿Ya tienes cuenta? <a href="{{ path('login') }}" class="fw-semibold">Entra</a></p>
+        </div></div>
+    </div>
+</div>
+{% endblock %}

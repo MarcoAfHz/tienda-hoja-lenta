@@ -1,0 +1,6 @@
+{% extends 'emails/_base.html.twig' %}
+{% import 'partes/_macros.html.twig' as m %}
+{% block contenido %}
+    <h1 style="font-family:Georgia,serif;font-weight:normal;font-size:26px;margin:0 0 12px">Tu pedido va de camino</h1>
+    <p style="margin:0">{{ pedido.cliente.nombreCorto }}, hemos entregado el pedido <strong>{{ pedido.numero }}</strong> a la agencia de transporte. Lo recibirás en 24–48 horas laborables.</p>
+{% endblock %}

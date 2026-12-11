@@ -1,0 +1,37 @@
+{% extends 'admin/_base.html.twig' %}
+{% import 'partes/_macros.html.twig' as m %}
+
+{% block title %}Pedido {{ pedido.numero }}{% endblock %}
+
+{% block admin %}
+<nav class="migas pt-0"><a href="{{ path('admin_pedidos') }}">Pedidos</a><span>/</span><span>{{ pedido.numero }}</span></nav>
+<div class="d-flex flex-wrap align-items-center gap-3 mb-4">
+    <h1 class="mb-0">{{ pedido.numero }}</h1>
+    {{ m.estado(pedido) }}
+    <div class="ms-auto d-flex flex-wrap gap-2" id="acciones-pedido">
+        {# Solo aparecen los cambios de estado que el workflow permite ahora mismo. #}
+        {% for transicion in workflow_transitions(pedido) %}
+            <form method="post" action="{{ path('admin_pedido_transicion', {numero: pedido.numero, transicion: transicion.name}) }}"
+                  {% if transicion.name == 'cancelar' %}data-confirmar="¿Cancelar el pedido {{ pedido.numero }}? Se devolverán las unidades al stock."{% endif %}>
+                <input type="hidden" name="_token" value="{{ csrf_token('pedido-' ~ pedido.numero) }}">
+                <button class="btn {{ transicion.name == 'cancelar' ? 'btn-peligro' : 'btn-verde' }}">{{ workflow_metadata(pedido, 'titulo', transicion) }}</button>
+            </form>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="tarjeta mb-3"><div class="tarjeta-cuerpo">{{ include('partes/_seguimiento.html.twig') }}</div></div>
+        {{ include('partes/_detalle_pedido.html.twig') }}
+    </div>
+    <div class="col-lg-4">
+        <div class="tarjeta"><div class="tarjeta-cuerpo">
+            <h2 class="h5">Cliente</h2>
+            <div class="fw-semibold">{{ pedido.cliente.nombre }}</div>
+            <div class="small texto-suave">{{ pedido.cliente.email }}</div>
+            <div class="small texto-suave">Cliente desde {{ pedido.cliente.creadoEn|format_date('long', locale='es') }}</div>
+        </div></div>
+    </div>
+</div>
+{% endblock %}

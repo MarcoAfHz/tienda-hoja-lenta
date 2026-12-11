@@ -1,0 +1,8 @@
+{% for tipo, mensajes in app.flashes(['exito', 'error', 'info']) %}
+    {% for mensaje in mensajes %}
+        <div class="aviso aviso-{{ tipo }}" role="{{ tipo == 'error' ? 'alert' : 'status' }}">
+            <i class="bi {{ tipo == 'exito' ? 'bi-check-circle-fill' : (tipo == 'error' ? 'bi-exclamation-circle-fill' : 'bi-info-circle-fill') }} mt-1"></i>
+            <span>{{ mensaje }}</span>
+        </div>
+    {% endfor %}
+{% endfor %}

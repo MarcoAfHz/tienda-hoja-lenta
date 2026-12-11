@@ -1,0 +1,106 @@
+{# Importes: en la base de datos están en céntimos. #}
+{% macro euros(centimos) %}{{ (centimos / 100)|format_currency('EUR', locale='es') }}{% endmacro %}
+
+{# Dibujo vectorial del producto. Sirve de imagen cuando no se ha subido una foto. #}
+{% macro dibujo(tipo, color) %}
+    {%- set crema = '#fbf7ef' -%}
+    <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+        <ellipse cx="100" cy="174" rx="50" ry="7" fill="#000" opacity=".12"/>
+        {% if tipo == 'bolsa' %}
+            <path d="M62 46h76l10 124H52z" fill="{{ color }}"/>
+            <rect x="62" y="46" width="76" height="14" fill="#000" opacity=".2"/>
+            <path d="M64 66 56 164" stroke="#fff" stroke-width="7" opacity=".14" stroke-linecap="round"/>
+            <circle cx="100" cy="114" r="27" fill="{{ crema }}"/>
+            <path d="M88 124c0-13 8-21 24-21 0 14-8 22-21 22m-3-1 13-11" fill="none" stroke="{{ color }}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        {% elseif tipo == 'tetera' %}
+            <path d="M141 96c27 0 27 46 0 46" fill="none" stroke="{{ color }}" stroke-width="9" stroke-linecap="round"/>
+            <path d="M64 130c-16-3-26-18-34-36l9-4c8 13 17 21 28 23z" fill="{{ color }}"/>
+            <path d="M56 112c0-27 20-42 44-42s44 15 44 42v24c0 20-17 32-44 32s-44-12-44-32z" fill="{{ color }}"/>
+            <path d="M56 136c0 20 17 32 44 32s44-12 44-32z" fill="#000" opacity=".12"/>
+            <rect x="57" y="114" width="86" height="9" fill="{{ crema }}" opacity=".9"/>
+            <ellipse cx="100" cy="71" rx="30" ry="8" fill="{{ color }}"/>
+            <ellipse cx="100" cy="71" rx="30" ry="8" fill="#000" opacity=".2"/>
+            <circle cx="100" cy="59" r="7" fill="{{ color }}"/>
+            <path d="M71 96c4-8 10-13 19-15" fill="none" stroke="#fff" stroke-width="5" opacity=".3" stroke-linecap="round"/>
+        {% elseif tipo == 'taza' %}
+            <ellipse cx="100" cy="160" rx="64" ry="12" fill="{{ color }}"/>
+            <ellipse cx="100" cy="160" rx="64" ry="12" fill="#000" opacity=".22"/>
+            <path d="M143 101c23 0 23 31 0 31" fill="none" stroke="{{ color }}" stroke-width="8" stroke-linecap="round"/>
+            <path d="M57 92h86v34c0 22-19 36-43 36s-43-14-43-36z" fill="{{ color }}"/>
+            <ellipse cx="100" cy="92" rx="43" ry="9" fill="{{ crema }}"/>
+            <ellipse cx="100" cy="93" rx="36" ry="6" fill="#9a6a35" opacity=".6"/>
+            <path d="M84 74c-7-8 7-12 0-22M100 70c-7-8 7-12 0-22M116 74c-7-8 7-12 0-22" fill="none" stroke="{{ color }}" stroke-width="3.5" opacity=".45" stroke-linecap="round"/>
+            <path d="M66 104v18" stroke="#fff" stroke-width="6" opacity=".2" stroke-linecap="round"/>
+        {% else %}
+            <rect x="58" y="54" width="84" height="116" rx="12" fill="{{ color }}"/>
+            <rect x="66" y="64" width="8" height="96" rx="4" fill="#fff" opacity=".18"/>
+            <rect x="54" y="40" width="92" height="24" rx="8" fill="{{ color }}"/>
+            <rect x="54" y="40" width="92" height="24" rx="8" fill="#000" opacity=".22"/>
+            <rect x="66" y="92" width="68" height="48" rx="6" fill="{{ crema }}"/>
+            <path d="M87 126c0-13 9-21 25-21 0 14-8 22-22 22m-3-1 14-11" fill="none" stroke="{{ color }}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        {% endif %}
+    </svg>
+{% endmacro %}
+
+{% macro ilustracion(producto) %}
+    {%- if producto.imagen -%}
+        <img src="{{ asset('uploads/productos/' ~ producto.imagen) }}" alt="{{ producto.nombre }}" loading="lazy">
+    {%- else -%}
+        {{ _self.dibujo(producto.ilustracion, producto.color) }}
+    {%- endif -%}
+{% endmacro %}
+
+{% macro tarjeta_producto(producto) %}
+    <article class="tarjeta-producto" style="--tono: {{ producto.color }}">
+        <div class="arte">
+            {{ _self.ilustracion(producto) }}
+            {% if producto.estaAgotado %}
+                <span class="chapa chapa-gris marca-estado">Agotado</span>
+            {% elseif producto.quedanPocas %}
+                <span class="chapa chapa-acento marca-estado">Quedan {{ producto.stock }}</span>
+            {% endif %}
+        </div>
+        <div class="info">
+            <span class="categoria">{{ producto.categoria.nombre }}</span>
+            <h3 class="titulo"><a href="{{ path('producto', {slug: producto.slug}) }}">{{ producto.nombre }}</a></h3>
+            <p class="resumen">{{ producto.resumen }}</p>
+            <div class="pie">
+                <div>
+                    <div class="precio cifra">{{ _self.euros(producto.precioCentimos) }}</div>
+                    <div class="formato">{{ producto.formato }}</div>
+                </div>
+                {% if producto.sePuedeComprar %}
+                    <form method="post" action="{{ path('carrito_anadir', {id: producto.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('carrito') }}">
+                        <input type="hidden" name="volver" value="{{ app.request.requestUri }}">
+                        <button class="btn btn-verde btn-anadir-rapido" aria-label="Añadir {{ producto.nombre }} al carrito"><i class="bi bi-plus-lg"></i></button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </article>
+{% endmacro %}
+
+{% macro estado(pedido) %}
+    <span class="chapa estado-{{ pedido.estado }}">{{ workflow_metadata(pedido, 'titulo', pedido.estado) }}</span>
+{% endmacro %}
+
+{% macro paginacion(ruta, parametros, pagina, paginas) %}
+    {% if paginas > 1 %}
+        <nav class="paginacion" aria-label="Páginas">
+            {% if pagina > 1 %}
+                <a href="{{ path(ruta, parametros|merge({pagina: pagina - 1})) }}" aria-label="Página anterior"><i class="bi bi-chevron-left"></i></a>
+            {% endif %}
+            {% for numero in 1..paginas %}
+                {% if numero == pagina %}
+                    <span class="actual" aria-current="page">{{ numero }}</span>
+                {% else %}
+                    <a href="{{ path(ruta, parametros|merge({pagina: numero})) }}">{{ numero }}</a>
+                {% endif %}
+            {% endfor %}
+            {% if pagina < paginas %}
+                <a href="{{ path(ruta, parametros|merge({pagina: pagina + 1})) }}" aria-label="Página siguiente"><i class="bi bi-chevron-right"></i></a>
+            {% endif %}
+        </nav>
+    {% endif %}
+{% endmacro %}

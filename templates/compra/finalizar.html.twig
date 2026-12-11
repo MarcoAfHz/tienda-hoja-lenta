@@ -1,0 +1,80 @@
+{% extends 'base.html.twig' %}
+{% import 'partes/_macros.html.twig' as m %}
+
+{% block title %}Finalizar compra{% endblock %}
+
+{% block cuerpo %}
+<div class="contenedor py-4 py-lg-5">
+    <div class="pasos-compra">
+        <span class="paso hecho"><b><i class="bi bi-check"></i></b> Carrito</span><span class="separador"></span>
+        <span class="paso actual"><b>2</b> Envío y pago</span><span class="separador"></span>
+        <span class="paso"><b>3</b> Confirmación</span>
+    </div>
+    <h1 class="mb-4">Envío y pago</h1>
+
+    {{ include('partes/_avisos.html.twig') }}
+
+    {{ form_start(form, {attr: {novalidate: 'novalidate', id: 'form-compra'}}) }}
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="tarjeta"><div class="tarjeta-cuerpo">
+                <h2 class="h4 mb-3">¿Dónde lo enviamos?</h2>
+                {{ form_errors(form) }}
+                <div class="row g-3">
+                    <div class="col-12">{{ form_row(form.direccion.nombre) }}</div>
+                    <div class="col-12">{{ form_row(form.direccion.direccion) }}</div>
+                    <div class="col-sm-4">{{ form_row(form.direccion.codigoPostal) }}</div>
+                    <div class="col-sm-8">{{ form_row(form.direccion.ciudad) }}</div>
+                    <div class="col-sm-6">{{ form_row(form.direccion.provincia) }}</div>
+                    <div class="col-sm-6">{{ form_row(form.direccion.telefono) }}</div>
+                    <div class="col-12">{{ form_row(form.notas) }}</div>
+                </div>
+            </div></div>
+
+            <div class="tarjeta mt-4"><div class="tarjeta-cuerpo">
+                <h2 class="h4 mb-1">¿Cómo quieres pagar?</h2>
+                <p class="small texto-suave">No guardamos datos de tarjeta.</p>
+                <div class="opcion-pago">
+                    {{ form_errors(form.metodoPago) }}
+                    {% for opcion in form.metodoPago %}
+                        {# Se pinta a mano para poner la explicación de cada forma de pago dentro de la etiqueta. #}
+                        <div class="form-check">
+                            <input type="radio" class="form-check-input" id="{{ opcion.vars.id }}" name="{{ opcion.vars.full_name }}" value="{{ opcion.vars.value }}" {{ opcion.vars.checked ? 'checked' }}>
+                            {% do opcion.setRendered() %}
+                            <label class="form-check-label" for="{{ opcion.vars.id }}">
+                                {{ opcion.vars.label }}
+                                <span class="d-block small fw-normal texto-suave">
+                                    {{ opcion.vars.value == 'transferencia' ? 'Te enviamos los datos por email y preparamos el pedido al recibir el pago.' : 'Pagas al repartidor en efectivo o con tarjeta. Lo preparamos ya.' }}
+                                </span>
+                            </label>
+                        </div>
+                    {% endfor %}
+                    {% do form.metodoPago.setRendered %}
+                </div>
+            </div></div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="tarjeta mb-3"><div class="tarjeta-cuerpo">
+                <h2 class="h5 mb-2">Tu pedido</h2>
+                {% for linea in resumen.lineas %}
+                    <div class="d-flex align-items-center gap-3 py-2">
+                        <span class="miniatura pequena" style="--tono: {{ linea.producto.color }}">{{ m.ilustracion(linea.producto) }}</span>
+                        <div class="flex-grow-1 min-w-0">
+                            <div class="fw-semibold text-truncate">{{ linea.producto.nombre }}</div>
+                            <div class="small texto-suave">{{ linea.cantidad }} × {{ m.euros(linea.producto.precioCentimos) }}</div>
+                        </div>
+                        <span class="fw-semibold cifra">{{ m.euros(linea.totalCentimos) }}</span>
+                    </div>
+                {% endfor %}
+            </div></div>
+            {% set acciones %}
+                <button class="btn btn-verde btn-lg w-100 mt-3" form="form-compra">Confirmar pedido · {{ m.euros(resumen.totalCentimos) }}</button>
+                <p class="small texto-suave text-center mt-2 mb-0">Al confirmar se reservan las unidades para ti.</p>
+            {% endset %}
+            {{ include('partes/_resumen_carrito.html.twig', {resumen: resumen, acciones: acciones}) }}
+        </div>
+    </div>
+    {{ form_end(form) }}
+</div>
+{% endblock %}

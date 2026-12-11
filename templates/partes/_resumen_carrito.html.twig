@@ -1,0 +1,22 @@
+{% import 'partes/_macros.html.twig' as m %}
+<div class="tarjeta resumen-compra">
+    <div class="tarjeta-cuerpo">
+        <h2 class="h4 mb-3">Resumen</h2>
+        <div class="fila"><span>Productos ({{ resumen.unidades }})</span><span class="cifra">{{ m.euros(resumen.subtotalCentimos) }}</span></div>
+        <div class="fila">
+            <span>Envío</span>
+            <span class="cifra">{{ resumen.envioCentimos == 0 ? 'Gratis' : m.euros(resumen.envioCentimos) }}</span>
+        </div>
+        {% if resumen.faltaParaEnvioGratisCentimos > 0 %}
+            <div class="small texto-suave mt-2">Te faltan <strong>{{ m.euros(resumen.faltaParaEnvioGratisCentimos) }}</strong> para el envío gratis.</div>
+        {% else %}
+            <div class="small mt-2" style="color: var(--verde)"><i class="bi bi-check-circle-fill"></i> Tienes envío gratis.</div>
+        {% endif %}
+        <div class="barra-envio" role="progressbar" aria-label="Progreso hacia el envío gratis" aria-valuenow="{{ resumen.progresoEnvioGratis }}" aria-valuemin="0" aria-valuemax="100">
+            <span style="width: {{ resumen.progresoEnvioGratis }}%"></span>
+        </div>
+        <div class="fila total"><span>Total</span><span class="cifra" id="total-carrito">{{ m.euros(resumen.totalCentimos) }}</span></div>
+        <p class="small texto-suave mb-0">IVA incluido.</p>
+        {{ acciones|default('')|raw }}
+    </div>
+</div>

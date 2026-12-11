@@ -1,0 +1,58 @@
+{% extends 'base.html.twig' %}
+{% import 'partes/_macros.html.twig' as m %}
+
+{% block title %}{{ categoria_actual ? categoria_actual.nombre : (q ? 'Resultados para «' ~ q ~ '»' : 'Toda la tienda') }}{% endblock %}
+
+{% block cuerpo %}
+<div class="contenedor">
+    <header class="cabecera-catalogo">
+        {{ include('partes/_avisos.html.twig') }}
+        <span class="etiqueta-seccion">{{ productos|length }} {{ productos|length == 1 ? 'producto' : 'productos' }}</span>
+        <h1>
+            {% if q %}Resultados para «{{ q }}»{% elseif categoria_actual %}{{ categoria_actual.nombre }}{% else %}Toda la tienda{% endif %}
+        </h1>
+        <p class="texto-suave mb-4" style="max-width: 40rem">
+            {{ categoria_actual ? categoria_actual.descripcion : 'Tés de hoja entera, infusiones sin teína y todo lo necesario para prepararlos.' }}
+        </p>
+
+        <nav class="filtros-categoria" aria-label="Categorías">
+            <a href="{{ path('catalogo', q ? {q: q} : {}) }}" class="{{ categoria_actual is null ? 'activo' }}">Todo</a>
+            {% for categoria in categorias %}
+                <a href="{{ path('catalogo', {categoria: categoria.slug}|merge(q ? {q: q} : {})) }}" class="{{ categoria_actual and categoria_actual.id == categoria.id ? 'activo' }}">{{ categoria.nombre }}</a>
+            {% endfor %}
+        </nav>
+    </header>
+
+    <form method="get" class="barra-catalogo">
+        {% if categoria_actual %}<input type="hidden" name="categoria" value="{{ categoria_actual.slug }}">{% endif %}
+        <div class="buscador-cabecera" style="width: min(100%, 320px)">
+            <i class="bi bi-search"></i>
+            <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Buscar en {{ categoria_actual ? categoria_actual.nombre|lower : 'la tienda' }}" aria-label="Buscar">
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <label for="orden" class="texto-suave small text-nowrap">Ordenar por</label>
+            <select name="orden" id="orden" class="form-select" onchange="this.form.submit()">
+                {% for valor, texto in {'destacados': 'Destacados', 'novedades': 'Novedades', 'precio-asc': 'Precio: menor a mayor', 'precio-desc': 'Precio: mayor a menor', 'nombre': 'Nombre'} %}
+                    <option value="{{ valor }}" {{ orden == valor ? 'selected' }}>{{ texto }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </form>
+
+    {% if productos|length > 0 %}
+        <div class="rejilla-productos" id="catalogo">
+            {% for producto in productos %}
+                {{ m.tarjeta_producto(producto) }}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="vacio">
+            <i class="bi bi-cup-hot"></i>
+            <p class="mb-3">No hemos encontrado nada{{ q ? ' para «' ~ q ~ '»' }}.</p>
+            <a href="{{ path('catalogo') }}" class="btn btn-borde">Ver toda la tienda</a>
+        </div>
+    {% endif %}
+
+    {{ m.paginacion('catalogo', {categoria: categoria_actual ? categoria_actual.slug : null, q: q ?: null, orden: orden}|filter(v => v is not null), pagina, paginas) }}
+</div>
+{% endblock %}

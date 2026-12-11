@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../vendor/symfony/dependency-injection/Loader/schema/services.schema.json
+
+parameters:
+    # Valores por defecto si no se definen en el entorno. En producción se configuran con variables de entorno.
+    env(MESSENGER_TRANSPORT_DSN): 'doctrine://default?auto_setup=0'
+    env(MAILER_DSN): 'null://null'
+
+    tienda.email_remitente: 'pedidos@hojalenta.test'
+    tienda.directorio_imagenes: '%kernel.project_dir%/public/uploads/productos'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        bind:
+            string $emailRemitente: '%tienda.email_remitente%'
+            string $directorioImagenes: '%tienda.directorio_imagenes%'
+
+    App\:
+        resource: '../src/'

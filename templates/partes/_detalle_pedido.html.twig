@@ -1,0 +1,45 @@
+{# Líneas, totales con desglose de IVA y dirección. Lo comparten la cuenta del cliente y el panel. #}
+{% import 'partes/_macros.html.twig' as m %}
+<div class="tarjeta"><div class="tarjeta-cuerpo">
+    <h2 class="h5 mb-2">Productos</h2>
+    {% for linea in pedido.lineas %}
+        <div class="d-flex align-items-center gap-3 py-2 border-bottom">
+            {% if linea.producto %}
+                <span class="miniatura pequena" style="--tono: {{ linea.producto.color }}">{{ m.ilustracion(linea.producto) }}</span>
+            {% else %}
+                <span class="miniatura pequena" style="--tono: #999"><i class="bi bi-box"></i></span>
+            {% endif %}
+            <div class="flex-grow-1 min-w-0">
+                <div class="fw-semibold">{{ linea.nombreProducto }}</div>
+                <div class="small texto-suave">{{ linea.cantidad }} × {{ m.euros(linea.precioUnitarioCentimos) }} · IVA {{ linea.iva }} %</div>
+            </div>
+            <span class="fw-semibold cifra">{{ m.euros(linea.totalCentimos) }}</span>
+        </div>
+    {% endfor %}
+
+    <div class="resumen-compra mt-3" style="position: static">
+        <div class="fila"><span>Productos</span><span class="cifra">{{ m.euros(pedido.subtotalCentimos) }}</span></div>
+        <div class="fila"><span>Envío</span><span class="cifra">{{ pedido.envioCentimos == 0 ? 'Gratis' : m.euros(pedido.envioCentimos) }}</span></div>
+        <div class="fila total"><span>Total</span><span class="cifra">{{ m.euros(pedido.totalCentimos) }}</span></div>
+        {% for tipo, importes in pedido.desgloseIva %}
+            <div class="fila small texto-suave"><span>Base {{ tipo }} % {{ m.euros(importes.base) }}</span><span class="cifra">IVA {{ m.euros(importes.cuota) }}</span></div>
+        {% endfor %}
+    </div>
+</div></div>
+
+<div class="row g-3 mt-1">
+    <div class="col-md-6">
+        <div class="tarjeta h-100"><div class="tarjeta-cuerpo small">
+            <div class="texto-suave fw-semibold mb-1"><i class="bi bi-geo-alt me-1"></i>Envío</div>
+            {{ pedido.direccion.nombre }}<br>{{ pedido.direccion.direccion }}<br>{{ pedido.direccion.lineaCiudad }}<br>Tel. {{ pedido.direccion.telefono }}
+            {% if pedido.notas %}<div class="mt-2 fst-italic">«{{ pedido.notas }}»</div>{% endif %}
+        </div></div>
+    </div>
+    <div class="col-md-6">
+        <div class="tarjeta h-100"><div class="tarjeta-cuerpo small">
+            <div class="texto-suave fw-semibold mb-1"><i class="bi bi-wallet2 me-1"></i>Pago</div>
+            {{ pedido.metodoPagoTexto }}
+            <div class="texto-suave mt-1">Realizado el {{ pedido.creadoEn|format_datetime('long', 'short', locale='es') }}</div>
+        </div></div>
+    </div>
+</div>
