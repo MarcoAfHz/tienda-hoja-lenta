@@ -247,12 +247,29 @@ main { min-height: 60vh; }
 .hero h1 { font-size: clamp(2.5rem, 6vw, 4.6rem); line-height: 1.02; font-weight: 400; }
 .hero h1 em { font-style: italic; color: var(--verde); }
 .hero p.entradilla { font-size: 1.15rem; color: var(--texto-suave); max-width: 32rem; }
-.hero-arte { position: relative; aspect-ratio: 1 / .9; max-width: 100%; }
-.hero-arte .mancha {
-    position: absolute;
-    border-radius: 46% 54% 42% 58% / 55% 45% 55% 45%;
+.hero-foto { position: relative; margin: 0; }
+.hero-foto img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 5 / 4;
+    object-fit: cover;
+    border-radius: 28px;
+    box-shadow: var(--sombra);
 }
-.hero-arte .pieza { position: absolute; filter: drop-shadow(0 18px 24px rgba(40, 30, 15, .18)); }
+.hero-foto figcaption {
+    position: absolute;
+    left: 1.2rem;
+    bottom: 1.2rem;
+    background: var(--superficie);
+    color: var(--texto);
+    border-radius: 14px;
+    padding: .7rem 1rem;
+    box-shadow: var(--sombra);
+    line-height: 1.25;
+}
+.hero-foto figcaption strong { display: block; font-family: var(--fuente-titulos); font-weight: 500; }
+.hero-foto figcaption span { font-size: .82rem; color: var(--texto-suave); }
 .datos-hero { display: flex; gap: 2rem; flex-wrap: wrap; margin-top: 2.2rem; }
 .datos-hero strong { display: block; font-family: var(--fuente-titulos); font-size: 1.6rem; font-weight: 500; }
 .datos-hero span { color: var(--texto-suave); font-size: .88rem; }
@@ -262,21 +279,23 @@ main { min-height: 60vh; }
 .cabecera-seccion h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); margin: .2rem 0 0; }
 
 .tarjeta-categoria {
-    display: block;
-    border-radius: var(--radio);
-    padding: 1.3rem 1.3rem 0;
-    color: var(--texto);
-    overflow: hidden;
+    display: flex;
+    flex-direction: column;
     height: 100%;
-    background: color-mix(in srgb, var(--tono) 18%, var(--superficie));
-    border: 1px solid color-mix(in srgb, var(--tono) 22%, var(--borde));
+    border-radius: var(--radio);
+    overflow: hidden;
+    color: var(--texto);
+    background: var(--superficie);
+    border: 1px solid var(--borde);
     transition: transform .2s ease, box-shadow .2s ease;
 }
 .tarjeta-categoria:hover { transform: translateY(-3px); box-shadow: var(--sombra); color: var(--texto); }
-.tarjeta-categoria h3 { font-size: 1.35rem; margin-bottom: .25rem; }
-.tarjeta-categoria p { font-size: .88rem; color: var(--texto-suave); margin-bottom: .4rem; }
-.tarjeta-categoria .arte { display: flex; justify-content: flex-end; margin-right: -.5rem; }
-.tarjeta-categoria .arte svg { width: 120px; height: 120px; }
+.tarjeta-categoria .foto { aspect-ratio: 4 / 3; overflow: hidden; }
+.tarjeta-categoria .foto img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+.tarjeta-categoria:hover .foto img { transform: scale(1.04); }
+.tarjeta-categoria .texto { padding: 1rem 1.15rem 1.2rem; }
+.tarjeta-categoria h3 { font-size: 1.3rem; margin-bottom: .25rem; }
+.tarjeta-categoria p { font-size: .88rem; color: var(--texto-suave); margin: 0; }
 
 .ritual {
     background: var(--verde);
@@ -305,7 +324,8 @@ main { min-height: 60vh; }
     transition: transform .25s ease;
 }
 .tarjeta-producto .arte svg { width: 74%; height: 74%; transition: transform .35s ease; }
-.tarjeta-producto .arte img { width: 100%; height: 100%; object-fit: cover; }
+.tarjeta-producto .arte img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+.tarjeta-producto:hover .arte img { transform: scale(1.04); }
 .tarjeta-producto:hover .arte svg { transform: translateY(-4px) rotate(-2deg); }
 .tarjeta-producto .marca-estado { position: absolute; top: .8rem; left: .8rem; }
 .tarjeta-producto .info { padding: .85rem .2rem 0; display: flex; flex-direction: column; gap: .2rem; flex: 1; }
@@ -635,6 +655,8 @@ main { min-height: 60vh; }
     .rejilla-productos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem .8rem; }
     .tarjeta-producto h3 { font-size: 1rem; }
     .tarjeta-producto .resumen { display: none; }
+    .tarjeta-categoria p { display: none; }
+    .hero-foto figcaption { left: .8rem; bottom: .8rem; }
     .tarjeta-producto .formato { display: none; }
     .btn-anadir-rapido { width: 36px; height: 36px; font-size: 1rem; }
     .linea-carrito { grid-template-columns: 72px minmax(0, 1fr); }

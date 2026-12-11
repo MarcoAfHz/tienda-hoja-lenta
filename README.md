@@ -80,7 +80,7 @@ php bin/console messenger:consume async     # worker de correos, en otra termina
 ```
 
 - Configuración: `DATABASE_URL` y `MAILER_DSN` en un `.env.local`. Sin `MAILER_DSN`, los correos se descartan (`null://null`).
-- Datos de demostración: 20 productos y tres semanas de pedidos de 7 clientes.
+- Datos de demostración: 20 productos y tres semanas de pedidos de 7 clientes. Las fotos de producto están en `fixtures/fotos` y las fixtures las copian a `public/uploads/productos`, igual que una subida desde el panel. Las fotos son de [Unsplash](https://unsplash.com) (licencia Unsplash).
 - Usuarios de prueba, con la contraseña `demo1234`:
 
 | Usuario | Rol |

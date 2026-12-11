@@ -21,13 +21,10 @@
                 </div>
             </div>
             <div class="col-lg-6">
-                <div class="hero-arte" aria-hidden="true">
-                    <div class="mancha" style="inset: 6% 8% 4% 10%; background: color-mix(in srgb, #6b8f5e 22%, var(--superficie));"></div>
-                    <div class="mancha" style="width: 34%; aspect-ratio: 1; right: 2%; top: 4%; background: color-mix(in srgb, #c46a3f 22%, var(--superficie));"></div>
-                    <div class="pieza" style="width: 46%; left: 14%; top: 14%;">{{ m.dibujo('lata', '#2f5d3a') }}</div>
-                    <div class="pieza" style="width: 36%; right: 8%; top: 30%;">{{ m.dibujo('bolsa', '#c46a3f') }}</div>
-                    <div class="pieza" style="width: 34%; left: 40%; bottom: 0;">{{ m.dibujo('taza', '#b08a3e') }}</div>
-                </div>
+                <figure class="hero-foto">
+                    <img src="{{ asset('img/portada.jpg') }}" alt="Cuenco de té servido entre hojas de té verde" width="1200" height="960" fetchpriority="high">
+                    <figcaption><strong>Sencha de Shizuoka</strong><span>80 °C · 1 minuto</span></figcaption>
+                </figure>
             </div>
         </div>
     </div>
@@ -42,14 +39,14 @@
             </div>
         </div>
         <div class="row g-3">
-            {% set dibujos = {'te-verde': ['lata', '#5e8a4c'], 'te-negro': ['lata', '#7a3b2e'], 'infusiones': ['bolsa', '#c46a3f'], 'accesorios': ['tetera', '#3f6f78']} %}
             {% for categoria in categorias %}
-                {% set dibujo = dibujos[categoria.slug] ?? ['lata', '#6b8f5e'] %}
                 <div class="col-6 col-lg-3">
-                    <a href="{{ path('catalogo', {categoria: categoria.slug}) }}" class="tarjeta-categoria" style="--tono: {{ dibujo[1] }}">
-                        <h3>{{ categoria.nombre }}</h3>
-                        <p>{{ categoria.descripcion }}</p>
-                        <div class="arte">{{ m.dibujo(dibujo[0], dibujo[1]) }}</div>
+                    <a href="{{ path('catalogo', {categoria: categoria.slug}) }}" class="tarjeta-categoria">
+                        <div class="foto"><img src="{{ asset('img/categorias/' ~ categoria.slug ~ '.jpg') }}" alt="" width="640" height="480" loading="lazy"></div>
+                        <div class="texto">
+                            <h3>{{ categoria.nombre }}</h3>
+                            <p>{{ categoria.descripcion }}</p>
+                        </div>
                     </a>
                 </div>
             {% endfor %}

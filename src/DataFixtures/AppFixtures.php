@@ -9,6 +9,8 @@ use App\Entity\Producto;
 use App\Entity\Usuario;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 /**
@@ -18,8 +20,12 @@ class AppFixtures extends Fixture
 {
     public const PASSWORD_DEMO = 'demo1234';
 
-    public function __construct(private readonly UserPasswordHasherInterface $hasher)
-    {
+    public function __construct(
+        private readonly UserPasswordHasherInterface $hasher,
+        private readonly string $directorioImagenes,
+        #[Autowire('%kernel.project_dir%/fixtures/fotos')]
+        private readonly string $directorioFotosDemo,
+    ) {
     }
 
     public function load(ObjectManager $manager): void
@@ -56,6 +62,7 @@ class AppFixtures extends Fixture
                 ->setIlustracion($datos[11])
                 ->setColor($datos[12])
                 ->setDestacado($datos[13]);
+            $this->copiarFoto($producto);
             $manager->persist($producto);
             $productos[] = $producto;
         }
@@ -70,6 +77,22 @@ class AppFixtures extends Fixture
         $manager->flush();
 
         $this->pedidos($manager, $clientes, $productos);
+    }
+
+    /**
+     * Las fotos de demostración están en fixtures/fotos con el slug como nombre.
+     * Se copian a la carpeta de subidas, igual que si se hubieran subido desde el panel.
+     */
+    private function copiarFoto(Producto $producto): void
+    {
+        $origen = $this->directorioFotosDemo.'/'.$producto->getSlug().'.jpg';
+        if (!is_file($origen)) {
+            return;
+        }
+
+        $nombre = $producto->getSlug().'.jpg';
+        (new Filesystem())->copy($origen, $this->directorioImagenes.'/'.$nombre, true);
+        $producto->setImagen($nombre);
     }
 
     /** @param list<string> $roles */
